@@ -3,11 +3,6 @@ package ru.cora.scanner.data
 import ru.cora.scanner.data.local.dao.AppSettingsDao
 import ru.cora.scanner.data.local.entity.AppSettingEntity
 
-enum class ScanDirection {
-    Entry,
-    Exit,
-}
-
 class ScannerPreferences(
     private val dao: AppSettingsDao,
 ) {
@@ -35,18 +30,6 @@ class ScannerPreferences(
         dao.set(AppSettingEntity(KEY_VIBRATION, if (value) "1" else "0"))
     }
 
-    suspend fun scanDirection(): ScanDirection =
-        if (dao.get(KEY_DIRECTION) == "exit") ScanDirection.Exit else ScanDirection.Entry
-
-    suspend fun setScanDirection(direction: ScanDirection) {
-        dao.set(
-            AppSettingEntity(
-                KEY_DIRECTION,
-                if (direction == ScanDirection.Exit) "exit" else "entry",
-            ),
-        )
-    }
-
     suspend fun isPassStatsEnabled(): Boolean = dao.get(KEY_PASS_STATS) != "0"
 
     suspend fun setPassStatsEnabled(value: Boolean) {
@@ -70,7 +53,6 @@ class ScannerPreferences(
         private const val KEY_AUTO_SCAN = "auto_scan"
         private const val KEY_SOUND = "sound"
         private const val KEY_VIBRATION = "vibration"
-        private const val KEY_DIRECTION = "scan_direction"
         private const val KEY_PASS_STATS = "pass_stats"
         private const val KEY_AUTO_SYNC = "auto_sync"
         private const val KEY_CAMERA = "use_camera"

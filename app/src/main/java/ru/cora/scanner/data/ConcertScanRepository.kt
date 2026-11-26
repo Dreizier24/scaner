@@ -81,7 +81,6 @@ class ConcertScanRepository(
         raw: String,
         isOnline: Boolean,
         modeDigitalId: Boolean = false,
-        exitOnly: Boolean = false,
     ): TicketInfo {
         val normalized = BarcodeNormalizer.normalize(raw)
 
@@ -96,7 +95,7 @@ class ConcertScanRepository(
         }
 
         if (concertId != null) {
-            scanViaLocalManifest(concertId, normalized, raw, isOnline, exitOnly)?.let { return it }
+            scanViaLocalManifest(concertId, normalized, raw, isOnline)?.let { return it }
         }
 
         val legacy = ticketRepository.resolveScannedPayload(raw, isOnline)
@@ -113,7 +112,6 @@ class ConcertScanRepository(
         normalized: String,
         raw: String,
         isOnline: Boolean,
-        exitOnly: Boolean,
     ): TicketInfo? {
         val index = barcodeIndexDao.find(normalized)
             ?: barcodeIndexDao.find(raw.trim())
@@ -145,18 +143,6 @@ class ConcertScanRepository(
         }
 
         val now = System.currentTimeMillis()
-        if (exitOnly) {
-            val info = buildTicketInfo(
-                concert,
-                place,
-                kind,
-                ValidationStatus.Valid,
-                raw,
-                ScanSource.LocalCache,
-            )
-            return finishScan(info, wasOffline = !isOnline)
-        }
-
         val updated = placeTicketDao.markRedeemed(concertId, place.placeId, now)
         if (updated == 0) {
             val info = buildTicketInfo(concert, place, kind, ValidationStatus.AlreadyUsed, raw, ScanSource.LocalCache)

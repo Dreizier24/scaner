@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import ru.cora.scanner.data.ApiErrorMessages
 import ru.cora.scanner.data.ConcertScanRepository
 import ru.cora.scanner.data.NetworkMonitor
-import ru.cora.scanner.data.ScanDirection
 import ru.cora.scanner.data.ScannerPreferences
 import ru.cora.scanner.data.sync.RedemptionWebSocketManager
 import ru.cora.scanner.domain.model.TicketInfo
@@ -24,7 +23,6 @@ data class ScannerUiState(
     val vibrationEnabled: Boolean = true,
     val passStats: Boolean = true,
     val useCamera: Boolean = true,
-    val scanDirection: ScanDirection = ScanDirection.Entry,
     val isProcessing: Boolean = false,
     val lastTicket: TicketInfo? = null,
     val errorMessage: String? = null,
@@ -130,17 +128,9 @@ class ScannerViewModel(
                     vibrationEnabled = preferences.isVibrationEnabled(),
                     passStats = preferences.isPassStatsEnabled(),
                     useCamera = preferences.isCameraEnabled(),
-                    scanDirection = preferences.scanDirection(),
                 )
             }
             manageWebSocket()
-        }
-    }
-
-    fun setScanDirection(direction: ScanDirection) {
-        viewModelScope.launch {
-            preferences.setScanDirection(direction)
-            _uiState.update { it.copy(scanDirection = direction) }
         }
     }
 
@@ -161,15 +151,12 @@ class ScannerViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isProcessing = true, errorMessage = null) }
             val effectiveOnline = state.isOnline && !state.forceOffline
-            val exitOnly = state.scanDirection == ScanDirection.Exit &&
-                purpose == ScannerPurpose.Concert
             runCatching {
                 repository.resolveScan(
                     concertId = concertId,
                     raw = raw,
                     isOnline = effectiveOnline,
                     modeDigitalId = purpose == ScannerPurpose.DigitalId,
-                    exitOnly = exitOnly,
                 )
             }.onSuccess { ticket ->
                 _uiState.update {

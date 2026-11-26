@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,7 +32,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +55,6 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import ru.cora.scanner.camera.QrCameraPreview
-import ru.cora.scanner.data.ScanDirection
 import ru.cora.scanner.domain.model.TicketInfo
 import ru.cora.scanner.domain.model.TicketKind
 import ru.cora.scanner.domain.model.ValidationStatus
@@ -144,24 +141,6 @@ fun ScannerScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (uiState.purpose == ScannerPurpose.Concert) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = uiState.scanDirection == ScanDirection.Entry,
-                        onClick = { viewModel.setScanDirection(ScanDirection.Entry) },
-                        label = { Text("Вход") },
-                        modifier = Modifier.weight(1f),
-                    )
-                    FilterChip(
-                        selected = uiState.scanDirection == ScanDirection.Exit,
-                        onClick = { viewModel.setScanDirection(ScanDirection.Exit) },
-                        label = { Text("Выход") },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
                 if (uiState.passStats) {
                     PassStatsRow(
                         ticketsInDb = uiState.ticketCount,
@@ -227,8 +206,6 @@ fun ScannerScreen(
             if (lastTicket != null) {
                 ScanResultPanel(
                     status = lastTicket.validationStatus,
-                    isExit = uiState.scanDirection == ScanDirection.Exit &&
-                        uiState.purpose == ScannerPurpose.Concert,
                 )
                 if (
                     lastTicket.validationStatus == ValidationStatus.AlreadyUsed &&

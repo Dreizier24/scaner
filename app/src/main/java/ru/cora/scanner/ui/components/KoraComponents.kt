@@ -199,10 +199,9 @@ private fun scanStatusLabel(status: ValidationStatus): String = when (status) {
 @Composable
 fun ScanResultPanel(
     status: ValidationStatus,
-    isExit: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val (headline, subline, bg) = resultCopy(status, isExit)
+    val (headline, subline, bg) = resultCopy(status)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -227,13 +226,8 @@ fun ScanResultPanel(
 
 private fun resultCopy(
     status: ValidationStatus,
-    isExit: Boolean,
 ): Triple<String, String, Color> = when (status) {
-    ValidationStatus.Valid -> if (isExit) {
-        Triple("Выход", "Проход зафиксирован", Color(0xFF2E6B9E))
-    } else {
-        Triple("Допуск", "Билет действителен, вход разрешён", KoraSuccess)
-    }
+    ValidationStatus.Valid -> Triple("Допуск", "Билет действителен, вход разрешён", KoraSuccess)
     ValidationStatus.AlreadyUsed -> Triple(
         "Уже погашен",
         "Этот штрихкод уже использован",
